@@ -66,7 +66,42 @@ event types come from a fixed list, archive staff do not submit requests as appl
  report.
 
 
+
+
 ## Development
 ### Setup
+in order to launch a postgres, you need to run the following scripts at the root directory
+
+``` bash
+# start postgres
+docker compose up -d
+
+# run file
+docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
+docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
+
+# open psql (\q for exit)
+docker compose exec db psql -U student -d archive_demo
+
+# stop and save data
+docker compose down
+
+# stop and delete data
+docker compose down -v
+
+```
+
+for pdadmin `http://127.0.0.1:55050` ( student@course.local / archive-pgadmin-password)
+
+
+### DB data
+The data in `02_seed_demo.sql` is fully synthetic and was generated with the help of AI. The order of the `INSERT` statements matters, because later tables reference rows inserted earlier. IDs are generated automatically on `INSERT`, so for readability each row is numbered with a comment such as `-- 1`. Example of a fond:
+```
+Fond 1201
+ ├─ Inventory 1 — files 1970–1985   (files No. 1, 2, 3 …)
+ ├─ Inventory 2 — files 1986–1995   (files No. 1, 2, 3 …)
+ └─ Inventory 3 — files 1996–2000   (files No. 1, 2, 3 …)
+```
+
 ### Concurrency
 ### Performance

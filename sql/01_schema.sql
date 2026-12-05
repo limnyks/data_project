@@ -50,11 +50,11 @@ CREATE TABLE documents (
     event_id             INTEGER NOT NULL REFERENCES events(event_id),
     signed_by            INTEGER NOT NULL REFERENCES people(person_id),
     signatory_position   TEXT NOT NULL,
-    competent_authority  TEXT NOT NULL,
-    fond_number          INTEGER NOT NULL,
-    inventory_number     INTEGER NOT NULL,
-    file_number          INTEGER NOT NULL,
-    sheet_number         INTEGER NOT NULL,
+    competent_authority  TEXT NOT NULL,    -- орган що посвідчив документ
+    fond_number          INTEGER NOT NULL, -- ідентифікаційний номер органу
+    inventory_number     INTEGER NOT NULL, -- номер блоку докуменів
+    file_number          INTEGER NOT NULL, -- номер справи
+    sheet_number         INTEGER NOT NULL, -- номер сторінки
     CONSTRAINT unique_archive_cipher
         UNIQUE (fond_number, inventory_number, file_number, sheet_number)
 );
