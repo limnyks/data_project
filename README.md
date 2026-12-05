@@ -99,12 +99,10 @@ for pdadmin `http://127.0.0.1:55050` ( student@course.local / archive-pgadmin-pa
 how to run 
 ``` bash
 # demo data
-docker compose down -v && docker compose up -d --wait
 docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
 docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
 
 # bulk data generator
-docker compose down -v && docker compose up -d --wait
 docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
 docker compose exec db psql -U student -d archive_demo -f /sql/03_generate_bulk.sql
 ```
