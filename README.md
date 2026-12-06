@@ -122,5 +122,18 @@ Fond 1201
 
 В генеруванні імен використав `|| ' ' ||` для того щоб обʼєднати імʼя прізвище та по батькову. 50% чоловіків та 50% жінок. Для bulk insert треба було використовувати `OVERRIDING SYSTEM VALUE` для того щоб можна було обходити `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` та вставляти за індексами
 
+### Transactions
+Issuing an archival certificate is an atomic multi-table operation across `responses`, `findings`, and `requests`:
+1. **Commit path (`request_id = 4`):** Inserts the approved response (`version_number = 1`, `reviewed_by`, `issued_at`), links the supporting finding (`finding_id = 9`) to the new `response_id`, and updates `requests.status` to `'finished'` in a single transaction.
+2. **Rollback on constraint violation (`request_id = 7`):** Updates `requests.status` and inserts a response, then attempts to attach a finding belonging to `request_id = 1`. The composite foreign key `finding_response_same_request` rejects the update, and `ROLLBACK` reverts the earlier status change and response insert so no partial state persists.
+3. **Explicit rollback (`request_id = 8`):** Demonstrates discarding mistaken draft findings and responses via `ROLLBACK` before commit.
+
 ### Concurrency
+Two complex concurrent scenarios from the project brief are demonstrated using two interactive `psql` sessions on the demo dataset:
+
+| Scenario | Anomaly under default `READ COMMITTED` | Prevention mechanism |
+|---|---|---|
+| **1. Request reassignment during search** (`request_id = 8`) | **Write skew / process violation:** An archivist checks `assigned_to` and inserts a finding while the archive head concurrently reassigns the request to another archivist, leaving a finding logged by an unassigned employee. | **Pessimistic row locking (`SELECT ... FOR UPDATE`):** Both sessions lock the parent `requests` row before reading/modifying assignments or inserting findings, serializing access to the request. |
+| **2. Editing a draft while a reviewer issues it** (`request_id = 5`, `response_id = 6`) | **Lost update / mutating an issued response:** The reviewer sets `reviewed_by` and `issued_at`, while the archivist concurrently overwrites `response_text` on the same row—altering an already issued response without incrementing `version_number`. | **`REPEATABLE READ` isolation level:** When the reviewer commits first, the archivist's concurrent `UPDATE` fails with `ERROR: could not serialize access due to concurrent update`, forcing the correction to be saved as `version_number = 2`. |
+
 ### Performance
