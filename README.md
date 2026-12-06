@@ -50,13 +50,26 @@ Based on scenario 09, "State archive: archival evidence request", from the cours
 | 11 | Request status and response result take only allowed values | `ENUM status_type`, `ENUM result_type` |
 
 
-### Process rules (followed by staff, not enforced by the database)
+<!-- ### Process rules (followed by staff, not enforced by the database)
 - The found transaction must match the property and event type of the request; otherwise the result is `not found`.
 - Only employees with the archivist position are assigned to search.
 - Findings are not added to a `finished` request.
 - Only the assigned archivist records findings.
 - An issued response is never edited; corrections create a new version.
-- The reviewer must not be the archivist who performed the search.
+- The reviewer must not be the archivist who performed the search. -->
+### Process rules (followed by staff, not enforced by the database)
+These rules involve several tables or compare old and new values, so a `CHECK` or `FOREIGN KEY`
+cannot express them; enforcing them would need triggers. We keep the schema simple and leave them
+to the roles below.
+
+| Rule | Who is responsible |
+|---|---|
+| The found transaction must match the property and event type of the request; otherwise the result is `not found`. | Archivist, checked again by the reviewer before issuing |
+| Only employees with the archivist position are assigned to search. | Head of the archive when assigning a request |
+| Findings are not added to a `finished` request. | Archivist; a finished request is reopened only by creating a new response version |
+| Only the assigned archivist records findings. | Archivist; `findings.employee_id` shows who added each finding |
+| An issued response is never edited; corrections create a new version. | Reviewer; `UNIQUE (request_id, version_number)` keeps versions distinct (rule 3) |
+| The reviewer must not be the archivist who performed the search. | Head of the archive when choosing the reviewer |
 
 
 
