@@ -50,13 +50,26 @@ Based on scenario 09, "State archive: archival evidence request", from the cours
 | 11 | Request status and response result take only allowed values | `ENUM status_type`, `ENUM result_type` |
 
 
-### Process rules (followed by staff, not enforced by the database)
+<!-- ### Process rules (followed by staff, not enforced by the database)
 - The found transaction must match the property and event type of the request; otherwise the result is `not found`.
 - Only employees with the archivist position are assigned to search.
 - Findings are not added to a `finished` request.
 - Only the assigned archivist records findings.
 - An issued response is never edited; corrections create a new version.
-- The reviewer must not be the archivist who performed the search.
+- The reviewer must not be the archivist who performed the search. -->
+### Process rules (followed by staff, not enforced by the database)
+These rules involve several tables or compare old and new values, so a `CHECK` or `FOREIGN KEY`
+cannot express them; enforcing them would need triggers. We keep the schema simple and leave them
+to the roles below.
+
+| Rule | Who is responsible |
+|---|---|
+| The found transaction must match the property and event type of the request; otherwise the result is `not found`. | Archivist, checked again by the reviewer before issuing |
+| Only employees with the archivist position are assigned to search. | Head of the archive when assigning a request |
+| Findings are not added to a `finished` request. | Archivist; a finished request is reopened only by creating a new response version |
+| Only the assigned archivist records findings. | Archivist; `findings.employee_id` shows who added each finding |
+| An issued response is never edited; corrections create a new version. | Reviewer; `UNIQUE (request_id, version_number)` keeps versions distinct (rule 3) |
+| The reviewer must not be the archivist who performed the search. | Head of the archive when choosing the reviewer |
 
 
 
@@ -131,3 +144,75 @@ Fond 1201
 
 ### Concurrency
 ### Performance
+### Performance
+
+We tested indexes on the bulk data from `03_generate_bulk.sql` (~250k findings, 165k documents,
+150k events, 300k event participants). Script: `09_index_experiment.sql`.
+
+We picked two queries from `04_queries.sql` that the archive would run all the time:
+- Q2 - which documents the issued response to request 3 is based on
+- Q3 - all transactions of object 1 with participants and number of documents (12 transactions)
+
+Both of them search by foreign keys. Postgres makes indexes for primary keys and unique constraints
+automatically, but not for foreign keys, so at first it had to read whole tables:
+- Q2 did a Seq Scan on `findings` (all 246k rows) to find 1 row
+- Q3 did Seq Scans on `events` and `event_participants`, and the subquery that counts documents
+  scanned the whole `documents` table 12 times, once per transaction
+
+The primary key of `event_participants` is `(person_id, event_id)`, so it doesn't help when we
+search by `event_id` only.
+
+We added 4 indexes:
+```sql
+CREATE INDEX findings_response_id_idx        ON findings (response_id);
+CREATE INDEX events_object_id_idx            ON events (object_id);
+CREATE INDEX event_participants_event_id_idx ON event_participants (event_id);
+CREATE INDEX documents_event_id_idx          ON documents (event_id);
+```
+
+Results (same queries, same parameters):
+
+| | Buffers before | Buffers after | Time before | Time after |
+|---|---|---|---|---|
+| Q2 | 3 296 | 18 | 28.2 ms | 0.08 ms |
+| Q3 | 43 102 | 183 | 104.3 ms | 0.44 ms |
+
+We mostly look at buffers, because time changes a bit between runs and depends on the computer.
+To make sure the indexes didn't change what the queries return, the script saves the results before
+creating the indexes and compares them after with `EXCEPT`. There were 0 different rows for both queries.
+
+Indexes also have a cost. Together they take about 14 MB (for example `findings_response_id_idx` is
+2.9 MB, the `findings` table is 26 MB). Inserts get slower too, because every new row also goes into
+the index. We inserted 10 000 findings with and without the index: 56 862 vs 30 298 buffers, but the
+total time was 171 ms vs 161 ms, because most of the time is spent on foreign key checks anyway.
+
+We decided to keep all 4 indexes. In the archive new requests and findings are added one by one,
+while Q2 and Q3 are read much more often, so faster reads are worth it.
+
+Measured on PostgreSQL 18 in Docker.
+
+
+### Process demo, rule checks and index experiment
+
+```bash
+# process demo (on demo data)
+docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
+docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
+docker compose exec db psql -U student -d archive_demo -P pager=off -f /sql/05_process_demo.sql
+
+# business rule checks (on demo data)
+docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
+docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
+docker compose exec db psql -U student -d archive_demo -P pager=off -f /sql/06_rule_checks.sql
+
+# index experiment (on bulk data)
+docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
+docker compose exec db psql -U student -d archive_demo -f /sql/03_generate_bulk.sql
+docker compose exec db psql -U student -d archive_demo -P pager=off -f /sql/09_index_experiment.sql
+```
+
+`05_process_demo.sql` shows the main scenario and two alternatives (`not found`, corrected version 2).
+Two `ERROR`s are expected: issuing a response without a reviewer and creating version 2 twice.
+
+`06_rule_checks.sql` is expected to print an `ERROR` for every rule: each one is an attempt to break
+the rule that the database rejects. The row counts at the end must match those printed by `02_seed_demo.sql`.
