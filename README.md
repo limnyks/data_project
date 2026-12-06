@@ -91,7 +91,6 @@ docker compose up -d
 
 # run file
 docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
-docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
 
 # open psql (\q for exit)
 docker compose exec db psql -U student -d archive_demo
@@ -134,6 +133,14 @@ Fond 1201
 в `03_generate_bulk.sql` створюється близько мініона рядків, щоб перевіряти ефективність виконання кверів та роботу індексів
 
 В генеруванні імен використав `|| ' ' ||` для того щоб обʼєднати імʼя прізвище та по батькову. 50% чоловіків та 50% жінок. Для bulk insert треба було використовувати `OVERRIDING SYSTEM VALUE` для того щоб можна було обходити `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` та вставляти за індексами
+
+Для згенерованих імен я взяв 31 унікальних surnames, 17 унікальних first_names та 13 унікальних patronymics. Я перемішав їх разом щоб отримати індивідуальне імʼя. За таким самим принципом генерувалися дані для адресу: 7 унікальних cities та 11 унікальних. 
+
+для того щоб генерувати дані використовувалась функція `g = generate_series()` для того щоб створити список, а для того щоб вибрати з n варіантів треба я використав `g % n`
+
+3650 days ≈ 10 years.
+
+### Gueiries
 
 ### Concurrency
 ### Performance
