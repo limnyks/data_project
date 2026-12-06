@@ -55,8 +55,8 @@ UPDATE requests SET status = 'finished' WHERE request_id = :main_request;
 
 \echo '=== результат'
 SELECT r.request_id, r.status, resp.version_number, resp.result, resp.issued_at,
-       format('ф. %s, оп. %s, спр. %s, арк. %s',
-              d.fond_number, d.inventory_number, d.file_number, d.sheet_number) AS archival_reference
+       'ф. ' || d.fond_number || ', оп. ' || d.inventory_number ||
+       ', спр. ' || d.file_number || ', арк. ' || d.sheet_number AS archival_reference
 FROM requests r
 JOIN responses resp ON resp.request_id = r.request_id
 JOIN findings f     ON f.response_id   = resp.response_id

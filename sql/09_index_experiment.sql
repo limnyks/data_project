@@ -32,8 +32,8 @@ WITH final_response AS (
     LIMIT 1
 )
 SELECT fr.request_id, fr.version_number, d.document_id,
-       format('ф. %s, оп. %s, спр. %s, арк. %s',
-              d.fond_number, d.inventory_number, d.file_number, d.sheet_number) AS archival_reference,
+       'ф. ' || d.fond_number || ', оп. ' || d.inventory_number ||
+       ', спр. ' || d.file_number || ', арк. ' || d.sheet_number AS archival_reference,
        p.name AS signed_by, ev.event_type, ev.event_date
 FROM final_response fr
 JOIN findings  f  ON f.response_id = fr.response_id
@@ -109,8 +109,8 @@ WITH final_response AS (
     LIMIT 1
 )
 SELECT fr.request_id, fr.version_number, d.document_id,
-       format('ф. %s, оп. %s, спр. %s, арк. %s',
-              d.fond_number, d.inventory_number, d.file_number, d.sheet_number) AS archival_reference,
+       'ф. ' || d.fond_number || ', оп. ' || d.inventory_number ||
+       ', спр. ' || d.file_number || ', арк. ' || d.sheet_number AS archival_reference,
        p.name AS signed_by, ev.event_type, ev.event_date
 FROM final_response fr
 JOIN findings  f  ON f.response_id = fr.response_id
