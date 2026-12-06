@@ -185,8 +185,14 @@ while Q2 and Q3 are read much more often, so faster reads are worth it.
 Measured on PostgreSQL 18 in Docker.
 
 
-### Rule checks and index experiment
+### Process demo, rule checks and index experiment
+
 ```bash
+# process demo (on demo data)
+docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
+docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
+docker compose exec db psql -U student -d archive_demo -P pager=off -f /sql/05_process_demo.sql
+
 # business rule checks (on demo data)
 docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
 docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
@@ -197,6 +203,9 @@ docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
 docker compose exec db psql -U student -d archive_demo -f /sql/03_generate_bulk.sql
 docker compose exec db psql -U student -d archive_demo -P pager=off -f /sql/09_index_experiment.sql
 ```
+
+`05_process_demo.sql` shows the main scenario and two alternatives (`not found`, corrected version 2).
+Two `ERROR`s are expected: issuing a response without a reviewer and creating version 2 twice.
 
 `06_rule_checks.sql` is expected to print an `ERROR` for every rule: each one is an attempt to break
 the rule that the database rejects. The row counts at the end must match those printed by `02_seed_demo.sql`.
