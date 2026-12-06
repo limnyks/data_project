@@ -2,7 +2,7 @@
 --   Reset the demo dataset first so the initial state matches the comments:
 --     docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql
 --     docker compose exec db psql -U student -d archive_demo -f /sql/02_seed_demo.sql
---     docker compose exec db psql -U student -d archive_demo -f /sql/05_transaction.sql
+--     docker compose exec db psql -U student -d archive_demo -f /sql/07_transaction.sql
 --
 -- WHY TRANSACTIONS ARE NEEDED HERE
 --   Issuing an archival response requires updating three tables atomically:

@@ -142,13 +142,6 @@ To generate the data, `generate_series(1, n) AS g` creates a list of numbers g =
 
 ### Queries
 
-### Transactions
-Issuing an archival certificate is an atomic multi-table operation across `responses`, `findings`, and `requests`:
-1. **Commit path (`request_id = 4`):** Inserts the approved response (`version_number = 1`, `reviewed_by`, `issued_at`), links the supporting finding (`finding_id = 9`) to the new `response_id`, and updates `requests.status` to `'finished'` in a single transaction.
-2. **Rollback on constraint violation (`request_id = 7`):** Updates `requests.status` and inserts a response, then attempts to attach a finding belonging to `request_id = 1`. The composite foreign key `finding_response_same_request` rejects the update, and `ROLLBACK` reverts the earlier status change and response insert so no partial state persists.
-3. **Explicit rollback (`request_id = 8`):** Demonstrates discarding mistaken draft findings and responses via `ROLLBACK` before commit.
-
-
 where writer "-- parameter" values can be changed
 -- QUERIES
 --
@@ -346,6 +339,12 @@ where writer "-- parameter" values can be changed
 --   not help a lookup by event_id). Q1 filters on a rare status value.
 -- =====================================================================
  -->
+
+### Transactions
+Issuing an archival certificate is an atomic multi-table operation across `responses`, `findings`, and `requests`:
+1. **Commit path (`request_id = 4`):** Inserts the approved response (`version_number = 1`, `reviewed_by`, `issued_at`), links the supporting finding (`finding_id = 9`) to the new `response_id`, and updates `requests.status` to `'finished'` in a single transaction.
+2. **Rollback on constraint violation (`request_id = 7`):** Updates `requests.status` and inserts a response, then attempts to attach a finding belonging to `request_id = 1`. The composite foreign key `finding_response_same_request` rejects the update, and `ROLLBACK` reverts the earlier status change and response insert so no partial state persists.
+3. **Explicit rollback (`request_id = 8`):** Demonstrates discarding mistaken draft findings and responses via `ROLLBACK` before commit.
 
 ### Concurrency
 Two complex concurrent scenarios from the project brief are demonstrated using two interactive `psql` sessions on the demo dataset:
