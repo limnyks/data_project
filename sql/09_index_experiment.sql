@@ -52,7 +52,7 @@ SELECT ev.event_id, ev.event_date, ev.event_type, ev.price,
 FROM events ev
 JOIN event_participants ep ON ep.event_id = ev.event_id
 JOIN people             p  ON p.person_id = ep.person_id
-WHERE ev.object_id = 1
+WHERE ev.object_id = 6
 GROUP BY ev.event_id
 ORDER BY ev.event_date;
 
@@ -76,7 +76,7 @@ SELECT ev.event_id,
 FROM events ev
 JOIN event_participants ep ON ep.event_id = ev.event_id
 JOIN people             p  ON p.person_id = ep.person_id
-WHERE ev.object_id = 1
+WHERE ev.object_id = 6
 GROUP BY ev.event_id;
 
 
@@ -128,7 +128,7 @@ SELECT ev.event_id, ev.event_date, ev.event_type, ev.price,
 FROM events ev
 JOIN event_participants ep ON ep.event_id = ev.event_id
 JOIN people             p  ON p.person_id = ep.person_id
-WHERE ev.object_id = 1
+WHERE ev.object_id = 6
 GROUP BY ev.event_id
 ORDER BY ev.event_date;
 
@@ -166,7 +166,7 @@ SELECT 'Q3', COUNT(*) FROM (
      FROM events ev
      JOIN event_participants ep ON ep.event_id = ev.event_id
      JOIN people             p  ON p.person_id = ep.person_id
-     WHERE ev.object_id = 1
+     WHERE ev.object_id = 6
      GROUP BY ev.event_id)
     UNION ALL
     (SELECT ev.event_id,
@@ -175,7 +175,7 @@ SELECT 'Q3', COUNT(*) FROM (
      FROM events ev
      JOIN event_participants ep ON ep.event_id = ev.event_id
      JOIN people             p  ON p.person_id = ep.person_id
-     WHERE ev.object_id = 1
+     WHERE ev.object_id = 6
      GROUP BY ev.event_id
      EXCEPT
      SELECT * FROM q3_before)
