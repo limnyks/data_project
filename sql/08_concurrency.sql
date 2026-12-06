@@ -3,7 +3,7 @@
 -- =====================================================================
 --
 -- HOW TO RUN
---   Open TWO psql terminals connected to the same database:
+--   Open two psql terminals connected to the same database:
 --     Terminal 1 (Session 1): docker compose exec db psql -U student -d archive_demo
 --     Terminal 2 (Session 2): docker compose exec db psql -U student -d archive_demo
 --
@@ -129,8 +129,7 @@ COMMIT;
 
 
 -- [Either Session] Step 4:
--- ANOMALY DETECTED: version_number = 1 now has both issued_at IS NOT NULL
--- AND the unreviewed post-approval edit!
+-- ANOMALY DETECTED: version_number = 1 now has both issued_at IS NOT NULL and the unreviewed post-approval edit
 SELECT response_id, version_number, reviewed_by, issued_at, response_text
 FROM responses
 WHERE response_id = 6;
