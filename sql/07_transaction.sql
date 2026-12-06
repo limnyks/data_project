@@ -1,7 +1,3 @@
--- =====================================================================
--- 05_transaction.sql — atomic multi-table operations (COMMIT & ROLLBACK)
--- =====================================================================
---
 -- HOW TO RUN
 --   Reset the demo dataset first so the initial state matches the comments:
 --     docker compose exec db psql -U student -d archive_demo -f /sql/01_schema.sql

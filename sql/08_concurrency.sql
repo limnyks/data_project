@@ -1,7 +1,3 @@
--- =====================================================================
--- 06_concurrency.sql — concurrent access scenarios & anomalies
--- =====================================================================
---
 -- HOW TO RUN
 --   Open two psql terminals connected to the same database:
 --     Terminal 1 (Session 1): docker compose exec db psql -U student -d archive_demo
